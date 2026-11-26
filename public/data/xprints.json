@@ -1,0 +1,23 @@
+{
+  "breakpoints": {
+    "desktop": {
+      "width": 1440,
+      "height": 960
+    },
+    "tablet": {
+      "width": 1024,
+      "height": 1366
+    },
+    "mobile": {
+      "height": 844,
+      "width": 390
+    }
+  },
+  "previews": [
+    {
+      "title": "Home",
+      "description": "Template para inicio do planejamento",
+      "path": "/"
+    }
+  ]
+}
