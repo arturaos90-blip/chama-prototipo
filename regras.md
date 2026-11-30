@@ -274,6 +274,12 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | Q09 | Há requisitos de privacidade (LGPD) sobre guardar telefones? A confirmar com quem entende |
 | Q10 | Existe um tempo aceitável até o entregador assumir (SLA)? Define as metas das métricas |
 | Q14 | Respondida em 30/11/2026: relações aninhadas e campos nullable. Como representar os tipos de perfil: projeções com relações aninhadas ou campos achatados; e campos sem valor (`aceitaEm`, `atendidaEm`, `canceladaEm`, `pedidoCancelamento`) como opcionais ou nullable? |
+| Q15 | Respondida em 30/11/2026 (D30): usar os dados sugeridos. Confirmar os dados exatos das três solicitações iniciais e o endereço fictício da Loja Aurora, respeitando a regra de nenhuma solicitação para Rafael. |
+| Q16 | Respondida em 30/11/2026 (D31): usar 409. Qual `statusCode` usar no envelope para uma transição de status inválida: 400 (requisição inválida) ou 409 (conflito com o estado atual)? |
+| Q17 | Respondida em 30/11/2026 (D32): setter booleano e erro desligado no reinício. Como expor e reiniciar o interruptor de erro: setter booleano (`definirErroSimulado`) e desligar ao reiniciar a demonstração, ou operação de alternância que mantém seu estado no reinício? |
+| Q18 | Respondida em 30/11/2026 (D33): formato estrito `(DD) 9XXXX-XXXX`. Qual formato de telefone validar: estritamente `(DD) 9XXXX-XXXX`, igual aos exemplos, ou aceitar números de 10/11 dígitos com pontuação opcional? |
+| Q19 | Respondida em 30/11/2026 (D34): aguardar avaliação. Se houver pedido de cancelamento pendente, o Entregador pode concluir antes da decisão do Admin, ou deve aguardar a avaliação? |
+| Q20 | Respondida em 30/11/2026 (D35): 400 para dados inválidos e 404 para ID inexistente. Qual `statusCode` usar para dados inválidos e identificadores inexistentes: 400/404 respectivamente, ou 400 para ambos? |
 
 ---
 
@@ -294,6 +300,18 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | 30/11/2026 | Construção sem limite rígido de 2h, por decisão do Artur. Os marcos passam a ser ordem de entrega, não horário | Priorizar uma entrega funcional e bem documentada | Commit por marco e ordem de corte mantidos. Se o PDF e o combinado divergirem, vale o PDF |
 | 30/11/2026 | Q14 pendente; decisão: aguardar confirmação. Alternativas: projeções aninhadas ou achatadas; datas e pedido de cancelamento opcionais ou nullable | O modelo do CHAMA define campos e permissões, mas não a forma das projeções nem a representação TypeScript para campos ainda sem valor | A definição dos tipos por perfil aguarda confirmação |
 | 30/11/2026 | Q14 respondida (D29): relações aninhadas e campos nullable | Escolha confirmada pelo Artur; preserva a estrutura das entidades e representa explicitamente estados ainda não ocorridos | Projeções por perfil definidas em `src/domain/models/` |
+| 30/11/2026 | Q15 pendente; decisão: aguardar confirmação. Alternativas: usar os dados sugeridos pela IA ou fornecer dados e endereço específicos | O CHAMA define quantidade, status variados e entregador sem pedidos, mas não identifica as três solicitações nem o endereço | Dados iniciais do serviço aguardam confirmação |
+| 30/11/2026 | Q16 pendente; decisão: aguardar confirmação. Alternativas: 400 ou 409 para transição inválida | O CHAMA exige envelope e recusa transições inválidas, mas não define o statusCode para esse erro de domínio | Contrato e teste da transição inválida aguardam confirmação |
+| 30/11/2026 | Q17 pendente; decisão: aguardar confirmação. Alternativas: setter booleano que desliga no reinício ou operação de alternância que preserva o estado | O CHAMA exige interruptor de erro e reinício dos dados, mas não define a API nem a interação entre eles | Controle do erro simulado aguardará confirmação |
+| 30/11/2026 | Q15 respondida (D30): usar os três pedidos e o endereço fictício sugeridos | Confirmação do Artur; códigos 4, 7 e 9 direcionam para Camila/Diego, sem pedido para Rafael | Dados iniciais definidos |
+| 30/11/2026 | Q16 respondida (D31): usar 409 em transição inválida | Confirmação do Artur; conflito com o status atual | Teste e respostas de erro usam 409 |
+| 30/11/2026 | Q17 respondida (D32): setter booleano e reinício desliga o interruptor | Confirmação do Artur; controle idempotente e reset previsível | A barra de demo poderá definir e limpar o erro simulado |
+| 30/11/2026 | Q18 pendente; decisão: aguardar confirmação. Alternativas: formato estrito do exemplo ou aceitar dígitos com formatação opcional | O CHAMA exige validar telefone, mas não define formato ou normalização | Validação de telefone aguarda confirmação |
+| 30/11/2026 | Q19 pendente; decisão: aguardar confirmação. Alternativas: permitir concluir com cancelamento pendente ou bloquear até decisão do Admin | O fluxo não define como resolver a concorrência entre conclusão e pedido de cancelamento pendente | Transições e teste aguardam confirmação |
+| 30/11/2026 | Q18 respondida (D33): validar `(DD) 9XXXX-XXXX` estritamente | Confirmação do Artur; coincide com o formato dos exemplos | Validação de telefones definida |
+| 30/11/2026 | Q19 respondida (D34): bloquear conclusão enquanto aguarda o Admin | Confirmação do Artur; evita encerrar uma solicitação antes da avaliação do cancelamento | Transições e fila do Entregador definidas |
+| 30/11/2026 | Q20 pendente; decisão: aguardar confirmação. Alternativas: 400 para dados inválidos e 404 para IDs inexistentes, ou 400 para ambos | O CHAMA define o envelope e o 500 de erro simulado, mas não os status para erros de validação ou recurso ausente | Contrato e testes dos erros aguardam confirmação |
+| 30/11/2026 | Q20 respondida (D35): 400 para dados inválidos e 404 para ID inexistente | Confirmação do Artur; distingue falha de entrada de recurso ausente | Códigos de erro de domínio definidos |
 
 ---
 
@@ -484,6 +502,12 @@ Wireframes completos e estados por tela estão em `.ai/CHAMA.md`.
 | D27 | 26/11/2026 | decidida | `package-lock.json` restaurado; `routeTree.gen.ts` é gerado e só entra em commit quando criarmos as rotas | Evitar commits acidentais antes do Dia 4 | Commit separado do lockfile | Git |
 | D28 | 30/11/2026 | decidida | Preservar `Solicitante` e `Entregador` como entidades e nomear as projeções por perfil `SolicitacaoDoSolicitante`, `SolicitacaoDoEntregador` e `SolicitacaoDoAdmin` | Evita colisão entre nomes de entidades e projeções e permite expressar RN07 nos tipos | Reservar `Solicitante` e `Entregador` para projeções e renomear entidades para `LojaSolicitante` e `EntregadorDoDominio` | Modelos em `src/domain/models/` |
 | D29 | 30/11/2026 | decidida | Usar objetos relacionados aninhados nas projeções por perfil e representar campos ainda sem valor com tipos nullable | Preserva a estrutura das entidades e expressa estados ainda não ocorridos | Campos achatados e propriedades opcionais | Tipos em `src/domain/models/` |
+| D30 | 30/11/2026 | decidida | Dados iniciais: PED-1044/Camila/enviada, PED-0977/Diego/em_andamento e PED-1059/Diego/atendida; endereço `Endereço fictício da Loja Aurora` | Usa códigos que obedecem à regra do último dígito e mantém Rafael sem solicitações | Dados específicos fornecidos pelo Artur | Dados de demonstração e testes |
+| D31 | 30/11/2026 | decidida | Retornar `statusCode` 409 para transição incompatível com o status atual | O conflito decorre do estado atual do recurso | 400 (requisição inválida) | Envelope de erro e teste de transição |
+| D32 | 30/11/2026 | decidida | Expor `definirErroSimulado(ativado)` e desligar o erro simulado ao reiniciar a demonstração | Setter idempotente e estado inicial previsível | Alternar sem argumento e preservar o erro no reinício | Integração da barra de demo e reinício |
+| D33 | 30/11/2026 | decidida | Validar telefone estritamente no formato `(DD) 9XXXX-XXXX` | Corresponde aos exemplos do Chama e evita ambiguidade de normalização | Aceitar números de 10/11 dígitos com pontuação opcional | Criação de solicitação e edição de entregadores |
+| D34 | 30/11/2026 | decidida | Impedir que o Entregador conclua enquanto há pedido de cancelamento pendente | Evita deixar a avaliação do Admin sem uma transição válida | Permitir conclusão e resolver o pedido depois | Regras de transição e fila do Entregador |
+| D35 | 30/11/2026 | decidida | Retornar `statusCode` 400 para dados inválidos e 404 para identificador inexistente | Distingue entrada inválida de recurso ausente, preservando 409 para conflito de estado | Retornar 400 para ambos | Envelope de erro e testes |
 
 Fechamento de lacunas: **G7** (dados de exemplo) por D17; **G9** (estado em memória e tempo real) por D13; **G1** detalhada por D17; **R04** resolvido por D13.
 

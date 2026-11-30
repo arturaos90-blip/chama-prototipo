@@ -65,10 +65,7 @@ interface SolicitacaoDoSolicitante extends Solicitacao {
 }
 
 interface SolicitacaoDoEntregador extends Solicitacao {
-	solicitante: Pick<
-		Solicitante,
-		"id" | "nome" | "loja" | "enderecoLoja"
-	>;
+	solicitante: Pick<Solicitante, "id" | "nome" | "loja" | "enderecoLoja">;
 	entregador: Entregador;
 }
 
@@ -77,11 +74,7 @@ interface SolicitacaoDoAdmin extends Solicitacao {
 	entregador: Entregador;
 }
 
-export {
-	CanalNotificacao,
-	ResultadoCancelamento,
-	StatusSolicitacao,
-};
+export { CanalNotificacao, ResultadoCancelamento, StatusSolicitacao };
 
 export type {
 	Entregador,
