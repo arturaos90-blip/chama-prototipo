@@ -323,6 +323,12 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | 30/11/2026 | Q22 respondida (D38): consultar a duplicidade ao sair do campo de código | Confirmação do Artur; oferece aviso antes do envio sem disparar uma consulta por tecla | Consulta acionada no `onBlur`; confirmação do envio fica no alerta |
 | 30/11/2026 | P6 implementada: formulário React Hook Form/Zod, lista com estados, rótulos do Solicitante, aviso de repetição e cancelamento confirmado | Seguir a seção 6 do CHAMA e a confirmação D38 | Biome passou nos 5 arquivos; `npx tsc --noEmit` aponta tipos de rota por `routeTree.gen.ts` desatualizado e o erro preexistente de `#/xprints.json` em `src/scripts` |
 | 30/11/2026 | R15 atualizado: a verificação de tipos confirmou que `FileRoutesByPath` ainda só conhece `/`; manter a árvore gerada intacta, conforme pedido. Alternativa descartada: executar geração que altere `src/routeTree.gen.ts` | As chamadas `createFileRoute` e os `Link` novos não podem ser verificados até o plugin regenerar a árvore | Validação TypeScript completa permanece pendente; a página e os hooks passaram no Biome |
+| 30/11/2026 | Q23 pendente; aguardar confirmação: no fluxo de assumir, preencher telefone do entregador, validar no formato D33 e salvar no cadastro via `atualizarEntregador` antes de assumir, ou exigir e validar o telefone sem persistir. Recomendação: salvar quando alterado, pois o telefone pertence ao perfil do entregador | O CHAMA define o cadastro e a validação do telefone, mas não diz se o número informado ao assumir altera o cadastro | A escolha define se a ação também modifica o telefone que o Admin vê e que será usado nas próximas operações |
+| 30/11/2026 | Q23 respondida (D39): pré-preencher o telefone cadastrado, permitir edição, validar no formato D33 e salvar via `atualizarEntregador` antes de assumir | Confirmação do Artur; mantém o telefone digitado coerente com o perfil do próprio entregador | O telefone atualizado também fica visível ao Admin e será usado nas próximas operações |
+| 30/11/2026 | D40: em `/entregador`, não exibir `enderecoLoja`, conforme o pedido atual, embora H08 e o CHAMA permitam mostrá-lo ao Entregador | Instrução explícita do Artur para esta tela | Contexto de endereço fica oculto nesta interface |
+| 30/11/2026 | D41: permitir que o Entregador peça cancelamento de solicitação em andamento, com justificativa, conforme o pedido atual, embora o fluxo original do CHAMA atribua a solicitação ao Solicitante | Instrução explícita do Artur para `/entregador` | A ação reutiliza `pedirCancelamento`; o pedido fica pendente de avaliação do Admin |
+| 30/11/2026 | D42: usar os rótulos pedidos para o Entregador: Disponível, Em atendimento, Concluída, Cancelamento pedido e Cancelada | Instrução explícita do Artur; "Cancelamento pedido" representa solicitação em andamento com pedido pendente | Rótulos de exibição por perfil; os status técnicos não mudam |
+| 30/11/2026 | P7 implementada: `/entregador` com moldura de 390 px, avisos push, lista/estados, telefone do Solicitante após assumir, confirmação de conclusão e pedido de cancelamento com justificativa; telefone do entregador mascarado, validado e salvo quando alterado | Seguir o pedido do Artur, D39-D42 e os componentes/hook existentes | Biome passou em 10 arquivos; `npx tsc --noEmit` segue bloqueado por 5 erros das rotas não registradas na árvore gerada e o erro preexistente `#/xprints.json` em `src/scripts` |
 
 ---
 
@@ -477,15 +483,17 @@ Camadas: **tela → hook de consulta ou mutação (React Query) → serviço moc
 |---|---|---|
 | `/` | todos | Entrada simulada com cadastro só visual (D19) |
 | `/solicitante` | Solicitante (desktop) | Formulário (código, mensagem 0/200, telefone) e "Minhas solicitações" |
-| `/entregador` | Entregador (quadro de 390 px) | Cartões com código, mensagem, telefone do solicitante, endereço da loja (H08, só aqui); Assumir e Concluir |
+| `/entregador` | Entregador (quadro de 390 px) | Cartões com código, mensagem e telefone do solicitante após assumir; Assumir, Concluir e pedir cancelamento. O endereço fica oculto por D40 |
 | `/admin` | Admin (desktop) | Aba Solicitações (tabela, filtros, painel de detalhes) e aba Entregadores (editar nome e telefone) |
 
 | Status | Solicitante | Entregador | Admin |
 |---|---|---|---|
-| `enviada` | Aguardando entregador | Nova | Enviada |
+| `enviada` | Aguardando entregador | Disponível | Enviada |
 | `em_andamento` | Entregador vai retornar | Em atendimento | Em andamento |
 | `atendida` | Contato feito | Concluída | Atendida |
 | `cancelada` | Cancelada | Cancelada | Cancelada |
+
+No Entregador, uma solicitação `em_andamento` com pedido de cancelamento pendente recebe o rótulo "Cancelamento pedido" (D42).
 
 Wireframes completos e estados por tela estão em `.ai/CHAMA.md`.
 
@@ -522,6 +530,10 @@ Wireframes completos e estados por tela estão em `.ai/CHAMA.md`.
 | D36 | 30/11/2026 | decidida | Nomear o objeto central de chaves de query `QueryKeys` | Segue o padrão PascalCase do GLOBAL/CHAMA; mantém nomes das chaves explícitos | Usar `QUERY_KEYS` do INTEGRATION | Constantes e hooks de consulta |
 | D37 | 30/11/2026 | decidida | Exibir os controles da demonstração em uma faixa separada, claramente marcada como fora do produto | Cumpre o pedido atual e distingue a navegação de demo da experiência do Chama | Misturar os controles ao cabeçalho das páginas | Layout pathless compartilhado apenas por `/solicitante`, `/entregador` e `/admin` |
 | D38 | 30/11/2026 | decidida | Verificar duplicidade ao sair do campo de código e apresentar o alerta antes do envio | Dá retorno sem disparar consultas a cada tecla | Verificar somente no envio; consultar em cada tecla | Formulário do Solicitante e consulta `verificarDuplicidade` |
+| D39 | 30/11/2026 | decidida | No fluxo de assumir, pré-preencher o telefone do entregador, permitir edição, validá-lo estritamente e salvá-lo no perfil antes de assumir | Confirmação do Artur; o telefone pertence ao cadastro do entregador e o serviço existente valida o formato | Validar sem persistir; assumir sem solicitar telefone | Atualização via `atualizarEntregador`, visível ao Admin e reutilizada nas próximas operações |
+| D40 | 30/11/2026 | decidida | Não mostrar `enderecoLoja` na tela `/entregador` | Instrução explícita do Artur para esta tela, em conflito com H08 | Mostrar o endereço como contexto do pedido | O cartão omite o endereço da loja |
+| D41 | 30/11/2026 | decidida | Permitir que o Entregador peça cancelamento em solicitação em andamento, com justificativa | Instrução explícita do Artur para `/entregador`, ampliando o fluxo original do CHAMA | Restringir o pedido de cancelamento ao Solicitante | O serviço e o hook existentes registram o pedido para avaliação do Admin |
+| D42 | 30/11/2026 | decidida | Usar os rótulos do Entregador pedidos nesta tarefa e mostrar "Cancelamento pedido" quando houver avaliação pendente | Torna os estados compreensíveis no perfil sem alterar os valores técnicos | Manter "Nova" e usar apenas o rótulo genérico de andamento | Apresentação dos estados nos cartões |
 
 Fechamento de lacunas: **G7** (dados de exemplo) por D17; **G9** (estado em memória e tempo real) por D13; **G1** detalhada por D17; **R04** resolvido por D13.
 
@@ -555,6 +567,7 @@ O endereço de entrega do **pedido** (do cliente final) não existe no Chama: o 
 | Q12 | O endereço da loja vem do cadastro? Existe, no produto real, endereço de entrega do pedido a que o entregador tenha acesso? |
 | Q13 | A operação aceita mostrar o nome do entregador à loja? (decidimos mostrar só o nome, nunca o telefone) |
 | Q22 | Respondida em 30/11/2026 (D38): ao sair do campo de código. Em que momento verificar duplicidade: ao sair do campo, somente ao enviar o formulário ou enquanto digita? |
+| Q23 | Respondida em 30/11/2026 (D39): pré-preencher, validar e persistir no cadastro. No fluxo de assumir, o telefone digitado deve atualizar o cadastro ou ser validado sem salvar? |
 
 ### 10.11 Plano das 2h
 

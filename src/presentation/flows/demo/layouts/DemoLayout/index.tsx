@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "#/components/ui/button";
 import {
 	Select,
@@ -14,6 +14,7 @@ import {
 	useListarEntregadores,
 	useReiniciarDemonstracao,
 } from "#/presentation/hooks/services/chama";
+import { EntregadorSelecionadoContext } from "./context";
 import { DemoLayoutStyles } from "./styles";
 import type { PerfilDemo } from "./types";
 
@@ -32,6 +33,13 @@ function DemoLayout() {
 	const entregadores = useListarEntregadores();
 	const definirErroSimulado = useDefinirErroSimulado();
 	const reiniciarDemonstracao = useReiniciarDemonstracao();
+	const entregadorSelecionadoContextValue = useMemo(
+		() => ({
+			entregadorSelecionadoId,
+			setEntregadorSelecionadoId,
+		}),
+		[entregadorSelecionadoId],
+	);
 
 	function alterarErroSimulado(ativado: boolean) {
 		definirErroSimulado.mutate(ativado, {
@@ -139,9 +147,13 @@ function DemoLayout() {
 				</div>
 			</header>
 
-			<div className={DemoLayoutStyles.content}>
-				<Outlet />
-			</div>
+			<EntregadorSelecionadoContext.Provider
+				value={entregadorSelecionadoContextValue}
+			>
+				<div className={DemoLayoutStyles.content}>
+					<Outlet />
+				</div>
+			</EntregadorSelecionadoContext.Provider>
 		</div>
 	);
 }
