@@ -317,6 +317,8 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | 30/11/2026 | Q21 pendente; decisão: aguardar confirmação. Alternativas: nome `QUERY_KEYS` do INTEGRATION ou nome `QueryKeys` PascalCase do GLOBAL/CHAMA | Os arquivos divergem na convenção de nome do objeto de constantes de query | Nome da constante central de chaves aguardará confirmação |
 | 30/11/2026 | Q21 respondida (D36): usar `QueryKeys` PascalCase | Confirmação do Artur; segue o GLOBAL/CHAMA | Objeto de chaves terá nome PascalCase |
 | 30/11/2026 | R14 registrada, status pendente: manter sem alteração o erro preexistente `#/xprints.json` em `src/scripts/pages/PreviewPage/routes.ts`; decisão conforme o escopo explícito. Alternativas descartadas: alterar `src/scripts`, `src/routes/xprints` ou `src/routeTree.gen.ts`; por quê: são caminhos proibidos e o erro é independente dos hooks | `npx tsc --noEmit` permanece bloqueado somente por esse erro; Biome direcionado passa e os 5 testes passam | Validação geral de TypeScript continua pendente sem mudanças em caminhos proibidos |
+| 30/11/2026 | D37 registrada: identificar os controles da demonstração em uma faixa visual separada e marcada como fora do produto; status decidida conforme o pedido atual. Alternativa descartada: misturar os controles à interface do produto. Por quê: tornar explícito que a barra é apenas de demonstração | Implementar em layout pathless compartilhado somente pelas três rotas do Chama | As páginas de perfil ficam visualmente separadas da moldura de demonstração |
+| 30/11/2026 | R15 registrada, status pendente: manter `src/routeTree.gen.ts` intacto; decisão conforme a restrição explícita. Por quê: TanStack Router o gera a partir dos novos arquivos de rota. Alternativa descartada: executar geração/build agora, pois poderia alterar o arquivo proibido | A tipagem e o registro efetivo das novas rotas dependem da geração automática; não validados neste passo | Confirmar as rotas quando o plugin gerar a árvore, sem edição manual do arquivo gerado |
 
 ---
 
@@ -514,6 +516,7 @@ Wireframes completos e estados por tela estão em `.ai/CHAMA.md`.
 | D34 | 30/11/2026 | decidida | Impedir que o Entregador conclua enquanto há pedido de cancelamento pendente | Evita deixar a avaliação do Admin sem uma transição válida | Permitir conclusão e resolver o pedido depois | Regras de transição e fila do Entregador |
 | D35 | 30/11/2026 | decidida | Retornar `statusCode` 400 para dados inválidos e 404 para identificador inexistente | Distingue entrada inválida de recurso ausente, preservando 409 para conflito de estado | Retornar 400 para ambos | Envelope de erro e testes |
 | D36 | 30/11/2026 | decidida | Nomear o objeto central de chaves de query `QueryKeys` | Segue o padrão PascalCase do GLOBAL/CHAMA; mantém nomes das chaves explícitos | Usar `QUERY_KEYS` do INTEGRATION | Constantes e hooks de consulta |
+| D37 | 30/11/2026 | decidida | Exibir os controles da demonstração em uma faixa separada, claramente marcada como fora do produto | Cumpre o pedido atual e distingue a navegação de demo da experiência do Chama | Misturar os controles ao cabeçalho das páginas | Layout pathless compartilhado apenas por `/solicitante`, `/entregador` e `/admin` |
 
 Fechamento de lacunas: **G7** (dados de exemplo) por D17; **G9** (estado em memória e tempo real) por D13; **G1** detalhada por D17; **R04** resolvido por D13.
 
@@ -537,6 +540,7 @@ O endereço de entrega do **pedido** (do cliente final) não existe no Chama: o 
 | R11 | Publicação: rotas internas podem dar 404 e o `base` do Vite vem vazio por padrão | Parcialmente validado em 30/11/2026: build com `VITE_BASE_URL="/"` publicado em `https://testechama.artur-aos90.workers.dev` abriu `/` sem erro. Resta testar abertura direta de rota interna (ex.: `/admin`) após criar as rotas. |
 | R12 | Commit acidental de `package-lock.json` ou `routeTree.gen.ts` | `git status` antes de cada commit |
 | R13 | Limites e preços das hospedagens mudam | Conferir a página oficial no dia do teste |
+| R15 | Rotas novas ainda não foram registradas em `src/routeTree.gen.ts` | Não executar geração que altere o arquivo; deixar o plugin TanStack atualizá-lo no fluxo normal |
 
 ### 10.10 Perguntas novas ao time de produto
 
