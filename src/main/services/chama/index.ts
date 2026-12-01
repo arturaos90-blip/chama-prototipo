@@ -684,7 +684,7 @@ function atualizarEntregador(
 		entregador.nome = dados.nome;
 		entregador.telefoneEntregador = dados.telefoneEntregador;
 
-		return sucesso({ ...entregador }, "Entregador atualizado.");
+		return sucesso({ ...entregador }, "Salvo");
 	});
 }
 
