@@ -319,6 +319,10 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | 30/11/2026 | R14 registrada, status pendente: manter sem alteração o erro preexistente `#/xprints.json` em `src/scripts/pages/PreviewPage/routes.ts`; decisão conforme o escopo explícito. Alternativas descartadas: alterar `src/scripts`, `src/routes/xprints` ou `src/routeTree.gen.ts`; por quê: são caminhos proibidos e o erro é independente dos hooks | `npx tsc --noEmit` permanece bloqueado somente por esse erro; Biome direcionado passa e os 5 testes passam | Validação geral de TypeScript continua pendente sem mudanças em caminhos proibidos |
 | 30/11/2026 | D37 registrada: identificar os controles da demonstração em uma faixa visual separada e marcada como fora do produto; status decidida conforme o pedido atual. Alternativa descartada: misturar os controles à interface do produto. Por quê: tornar explícito que a barra é apenas de demonstração | Implementar em layout pathless compartilhado somente pelas três rotas do Chama | As páginas de perfil ficam visualmente separadas da moldura de demonstração |
 | 30/11/2026 | R15 registrada, status pendente: manter `src/routeTree.gen.ts` intacto; decisão conforme a restrição explícita. Por quê: TanStack Router o gera a partir dos novos arquivos de rota. Alternativa descartada: executar geração/build agora, pois poderia alterar o arquivo proibido | A tipagem e o registro efetivo das novas rotas dependem da geração automática; não validados neste passo | Confirmar as rotas quando o plugin gerar a árvore, sem edição manual do arquivo gerado |
+| 30/11/2026 | Q22 pendente; decisão: aguardar confirmação. Opções: consultar a duplicidade ao sair do campo de código, ao enviar o formulário ou enquanto digita. Por quê: o CHAMA define o alerta e a duplicidade, mas não o momento da consulta | Evitar escolher sem confirmação; digitar pode gerar várias chamadas, enquanto blur ou envio verificam sob demanda | O gatilho do aviso e o fluxo de confirmação do pedido aguardam resposta |
+| 30/11/2026 | Q22 respondida (D38): consultar a duplicidade ao sair do campo de código | Confirmação do Artur; oferece aviso antes do envio sem disparar uma consulta por tecla | Consulta acionada no `onBlur`; confirmação do envio fica no alerta |
+| 30/11/2026 | P6 implementada: formulário React Hook Form/Zod, lista com estados, rótulos do Solicitante, aviso de repetição e cancelamento confirmado | Seguir a seção 6 do CHAMA e a confirmação D38 | Biome passou nos 5 arquivos; `npx tsc --noEmit` aponta tipos de rota por `routeTree.gen.ts` desatualizado e o erro preexistente de `#/xprints.json` em `src/scripts` |
+| 30/11/2026 | R15 atualizado: a verificação de tipos confirmou que `FileRoutesByPath` ainda só conhece `/`; manter a árvore gerada intacta, conforme pedido. Alternativa descartada: executar geração que altere `src/routeTree.gen.ts` | As chamadas `createFileRoute` e os `Link` novos não podem ser verificados até o plugin regenerar a árvore | Validação TypeScript completa permanece pendente; a página e os hooks passaram no Biome |
 
 ---
 
@@ -517,6 +521,7 @@ Wireframes completos e estados por tela estão em `.ai/CHAMA.md`.
 | D35 | 30/11/2026 | decidida | Retornar `statusCode` 400 para dados inválidos e 404 para identificador inexistente | Distingue entrada inválida de recurso ausente, preservando 409 para conflito de estado | Retornar 400 para ambos | Envelope de erro e testes |
 | D36 | 30/11/2026 | decidida | Nomear o objeto central de chaves de query `QueryKeys` | Segue o padrão PascalCase do GLOBAL/CHAMA; mantém nomes das chaves explícitos | Usar `QUERY_KEYS` do INTEGRATION | Constantes e hooks de consulta |
 | D37 | 30/11/2026 | decidida | Exibir os controles da demonstração em uma faixa separada, claramente marcada como fora do produto | Cumpre o pedido atual e distingue a navegação de demo da experiência do Chama | Misturar os controles ao cabeçalho das páginas | Layout pathless compartilhado apenas por `/solicitante`, `/entregador` e `/admin` |
+| D38 | 30/11/2026 | decidida | Verificar duplicidade ao sair do campo de código e apresentar o alerta antes do envio | Dá retorno sem disparar consultas a cada tecla | Verificar somente no envio; consultar em cada tecla | Formulário do Solicitante e consulta `verificarDuplicidade` |
 
 Fechamento de lacunas: **G7** (dados de exemplo) por D17; **G9** (estado em memória e tempo real) por D13; **G1** detalhada por D17; **R04** resolvido por D13.
 
@@ -549,6 +554,7 @@ O endereço de entrega do **pedido** (do cliente final) não existe no Chama: o 
 | Q11 | A WeFit tem preferência ou restrição de hospedagem para o protótipo? (mensagem enviada à recrutadora em 26/11) |
 | Q12 | O endereço da loja vem do cadastro? Existe, no produto real, endereço de entrega do pedido a que o entregador tenha acesso? |
 | Q13 | A operação aceita mostrar o nome do entregador à loja? (decidimos mostrar só o nome, nunca o telefone) |
+| Q22 | Respondida em 30/11/2026 (D38): ao sair do campo de código. Em que momento verificar duplicidade: ao sair do campo, somente ao enviar o formulário ou enquanto digita? |
 
 ### 10.11 Plano das 2h
 
