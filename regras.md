@@ -138,6 +138,7 @@ A coluna "Código" é preenchida na construção.
 | R06 | Custos de SMS e de outros canais não verificados | Conferir preços na documentação oficial antes de citar números |
 | R07 | Cota gratuita do Copilot em uso longo; o erro 400 do chat pode voltar | Reserva: Antigravity |
 | R08 | Exemplos de Loggi, Lalamove e marketplaces não verificados | Conferir em fontes oficiais antes de citar |
+| R14 | `npx tsc --noEmit` falha por import ausente `#/xprints.json` em `src/scripts/pages/PreviewPage/routes.ts`, fora do escopo proibido | Manter o arquivo intacto; registrar a limitação e não ampliar o escopo |
 
 ---
 
@@ -280,6 +281,7 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | Q18 | Respondida em 30/11/2026 (D33): formato estrito `(DD) 9XXXX-XXXX`. Qual formato de telefone validar: estritamente `(DD) 9XXXX-XXXX`, igual aos exemplos, ou aceitar números de 10/11 dígitos com pontuação opcional? |
 | Q19 | Respondida em 30/11/2026 (D34): aguardar avaliação. Se houver pedido de cancelamento pendente, o Entregador pode concluir antes da decisão do Admin, ou deve aguardar a avaliação? |
 | Q20 | Respondida em 30/11/2026 (D35): 400 para dados inválidos e 404 para ID inexistente. Qual `statusCode` usar para dados inválidos e identificadores inexistentes: 400/404 respectivamente, ou 400 para ambos? |
+| Q21 | Respondida em 30/11/2026 (D36): usar `QueryKeys` PascalCase. Para o objeto de chaves de query, seguir `QUERY_KEYS` do INTEGRATION ou `QueryKeys` PascalCase do GLOBAL/CHAMA? |
 
 ---
 
@@ -312,6 +314,9 @@ O texto instrucional abaixo do título vale em todas (D04). O "carregando" e o "
 | 30/11/2026 | Q19 respondida (D34): bloquear conclusão enquanto aguarda o Admin | Confirmação do Artur; evita encerrar uma solicitação antes da avaliação do cancelamento | Transições e fila do Entregador definidas |
 | 30/11/2026 | Q20 pendente; decisão: aguardar confirmação. Alternativas: 400 para dados inválidos e 404 para IDs inexistentes, ou 400 para ambos | O CHAMA define o envelope e o 500 de erro simulado, mas não os status para erros de validação ou recurso ausente | Contrato e testes dos erros aguardam confirmação |
 | 30/11/2026 | Q20 respondida (D35): 400 para dados inválidos e 404 para ID inexistente | Confirmação do Artur; distingue falha de entrada de recurso ausente | Códigos de erro de domínio definidos |
+| 30/11/2026 | Q21 pendente; decisão: aguardar confirmação. Alternativas: nome `QUERY_KEYS` do INTEGRATION ou nome `QueryKeys` PascalCase do GLOBAL/CHAMA | Os arquivos divergem na convenção de nome do objeto de constantes de query | Nome da constante central de chaves aguardará confirmação |
+| 30/11/2026 | Q21 respondida (D36): usar `QueryKeys` PascalCase | Confirmação do Artur; segue o GLOBAL/CHAMA | Objeto de chaves terá nome PascalCase |
+| 30/11/2026 | R14 registrada, status pendente: manter sem alteração o erro preexistente `#/xprints.json` em `src/scripts/pages/PreviewPage/routes.ts`; decisão conforme o escopo explícito. Alternativas descartadas: alterar `src/scripts`, `src/routes/xprints` ou `src/routeTree.gen.ts`; por quê: são caminhos proibidos e o erro é independente dos hooks | `npx tsc --noEmit` permanece bloqueado somente por esse erro; Biome direcionado passa e os 5 testes passam | Validação geral de TypeScript continua pendente sem mudanças em caminhos proibidos |
 
 ---
 
@@ -508,6 +513,7 @@ Wireframes completos e estados por tela estão em `.ai/CHAMA.md`.
 | D33 | 30/11/2026 | decidida | Validar telefone estritamente no formato `(DD) 9XXXX-XXXX` | Corresponde aos exemplos do Chama e evita ambiguidade de normalização | Aceitar números de 10/11 dígitos com pontuação opcional | Criação de solicitação e edição de entregadores |
 | D34 | 30/11/2026 | decidida | Impedir que o Entregador conclua enquanto há pedido de cancelamento pendente | Evita deixar a avaliação do Admin sem uma transição válida | Permitir conclusão e resolver o pedido depois | Regras de transição e fila do Entregador |
 | D35 | 30/11/2026 | decidida | Retornar `statusCode` 400 para dados inválidos e 404 para identificador inexistente | Distingue entrada inválida de recurso ausente, preservando 409 para conflito de estado | Retornar 400 para ambos | Envelope de erro e testes |
+| D36 | 30/11/2026 | decidida | Nomear o objeto central de chaves de query `QueryKeys` | Segue o padrão PascalCase do GLOBAL/CHAMA; mantém nomes das chaves explícitos | Usar `QUERY_KEYS` do INTEGRATION | Constantes e hooks de consulta |
 
 Fechamento de lacunas: **G7** (dados de exemplo) por D17; **G9** (estado em memória e tempo real) por D13; **G1** detalhada por D17; **R04** resolvido por D13.
 
