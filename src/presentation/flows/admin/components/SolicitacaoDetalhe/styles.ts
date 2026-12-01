@@ -1,5 +1,5 @@
 const SolicitacaoDetalheStyles = {
-	content: "flex flex-col gap-5 overflow-y-auto px-4 pb-6",
+	content: "flex flex-col gap-5 px-4 pb-6",
 	section: "flex flex-col gap-3",
 	sectionTitle: "font-semibold text-sm",
 	phoneGrid: "grid gap-3 sm:grid-cols-2",
@@ -20,6 +20,7 @@ const SolicitacaoDetalheStyles = {
 	mutedText: "text-sm text-muted-foreground",
 	preserveWhitespace: "whitespace-pre-wrap text-sm",
 	statusRow: "flex items-center justify-between gap-3",
+	statusBadges: "flex flex-wrap items-center justify-end gap-2",
 	statusLabel: "text-sm text-muted-foreground",
 	srOnly: "sr-only",
 	notificationSkeleton: "h-16 w-full",

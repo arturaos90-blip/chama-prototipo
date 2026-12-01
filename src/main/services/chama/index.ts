@@ -9,8 +9,12 @@ import type {
 } from "#/domain/models";
 import {
 	CanalNotificacao,
+	FormaPagamento,
+	ModalidadeEntrega,
 	ResultadoCancelamento,
 	StatusSolicitacao,
+	TipoVeiculo,
+	ValoresEntrega,
 } from "#/domain/models";
 import type {
 	ChamaService,
@@ -229,6 +233,18 @@ function listarDoSolicitante(
 		const memoria = acessarMemoriaChama();
 		const solicitacoes = memoria.solicitacoes
 			.filter((item) => item.solicitanteId === solicitanteId)
+			.sort((primeira, segunda) => {
+				const ordemPorData =
+					Date.parse(segunda.criadaEm) - Date.parse(primeira.criadaEm);
+
+				if (ordemPorData !== 0) {
+					return ordemPorData;
+				}
+
+				return segunda.id.localeCompare(primeira.id, "pt-BR", {
+					numeric: true,
+				});
+			})
 			.map(paraSolicitante);
 
 		if (!verificarRelacoes(solicitacoes)) {
@@ -247,14 +263,24 @@ function criarSolicitacao(
 ): Promise<EnvelopeServico<SolicitacaoDoSolicitante>> {
 	return executarComEnvelope(() => {
 		const memoria = acessarMemoriaChama();
-		const mensagemValida =
-			dados.mensagem.trim().length > 0 && dados.mensagem.length <= 200;
 		const telefoneValido = REGEX_TELEFONE.test(dados.telefoneSolicitante);
 		const solicitante = buscarSolicitante(dados.solicitanteId);
+		const mensagemValida =
+			dados.mensagem.trim().length > 0 && dados.mensagem.length <= 200;
+		const pagamentoValido = Object.values(FormaPagamento).includes(
+			dados.formaPagamento,
+		);
 
-		if (!mensagemValida || !telefoneValido) {
+		if (
+			!mensagemValida ||
+			dados.enderecoEntrega.trim().length === 0 ||
+			!telefoneValido ||
+			!Object.values(ModalidadeEntrega).includes(dados.modalidadeEntrega) ||
+			!Object.values(TipoVeiculo).includes(dados.tipoVeiculo) ||
+			!pagamentoValido
+		) {
 			return falha(
-				"Mensagem ou telefone do solicitante inválido.",
+				"Mensagem, endereço, veículo, modalidade, pagamento ou telefone inválido.",
 				STATUS_DADOS_INVALIDOS,
 			);
 		}
@@ -263,21 +289,8 @@ function criarSolicitacao(
 			return falha("Solicitante não encontrado.", STATUS_NAO_ENCONTRADO);
 		}
 
-		const duplicidadeAberta = memoria.solicitacoes.some(
-			(item) =>
-				item.codigoPedido === dados.codigoPedido &&
-				(item.status === StatusSolicitacao.Enviada ||
-					item.status === StatusSolicitacao.EmAndamento),
-		);
-
-		if (duplicidadeAberta && !dados.duplicidadeIgnorada) {
-			return falha(
-				"Já existe uma solicitação aberta para esse código.",
-				STATUS_CONFLITO,
-			);
-		}
-
-		const entregadorId = resolverEntregadorId(dados.codigoPedido);
+		const codigoPedido = `PED-${String(memoria.proximoNumeroSolicitacao).padStart(4, "0")}`;
+		const entregadorId = resolverEntregadorId(codigoPedido);
 		const entregador = buscarEntregador(entregadorId);
 
 		if (entregador === null) {
@@ -286,8 +299,13 @@ function criarSolicitacao(
 
 		const solicitacao: Solicitacao = {
 			id: `solicitacao-${memoria.proximoNumeroSolicitacao}`,
-			codigoPedido: dados.codigoPedido,
-			mensagem: dados.mensagem,
+			codigoPedido,
+			mensagem: dados.mensagem.trim(),
+			enderecoEntrega: dados.enderecoEntrega.trim(),
+			tipoVeiculo: dados.tipoVeiculo,
+			modalidadeEntrega: dados.modalidadeEntrega,
+			valorEntrega: ValoresEntrega[dados.modalidadeEntrega],
+			formaPagamento: dados.formaPagamento,
 			telefoneSolicitante: dados.telefoneSolicitante,
 			solicitanteId: solicitante.id,
 			entregadorId: entregador.id,
@@ -297,7 +315,6 @@ function criarSolicitacao(
 			atendidaEm: null,
 			canceladaEm: null,
 			pedidoCancelamento: null,
-			duplicidadeIgnorada: dados.duplicidadeIgnorada,
 		};
 
 		const solicitacaoDoSolicitante = paraSolicitante(solicitacao);
@@ -315,31 +332,10 @@ function criarSolicitacao(
 			solicitacao,
 			CanalNotificacao.Push,
 			entregador.nome,
-			`Nova solicitação ${solicitacao.codigoPedido}`,
+			"Alerta no app",
 		);
 
 		return sucesso(solicitacaoDoSolicitante, "Solicitação criada.");
-	});
-}
-
-function verificarDuplicidade(
-	codigoPedido: string,
-): Promise<EnvelopeServico<boolean>> {
-	return executarComEnvelope(() => {
-		const memoria = acessarMemoriaChama();
-		const duplicidadeAberta = memoria.solicitacoes.some(
-			(solicitacao) =>
-				solicitacao.codigoPedido === codigoPedido &&
-				(solicitacao.status === StatusSolicitacao.Enviada ||
-					solicitacao.status === StatusSolicitacao.EmAndamento),
-		);
-
-		return sucesso(
-			duplicidadeAberta,
-			duplicidadeAberta
-				? "Já existe uma solicitação aberta para esse código."
-				: "Nenhuma solicitação aberta para esse código.",
-		);
 	});
 }
 
@@ -722,7 +718,6 @@ function definirErroSimulado(ativado: boolean): void {
 function makeChamaService(): ChamaService {
 	return {
 		definirErroSimulado,
-		verificarDuplicidade,
 		criarSolicitacao,
 		listarDoSolicitante,
 		cancelarEnviada,

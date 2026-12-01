@@ -1,5 +1,4 @@
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -10,9 +9,12 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import {
 	CanalNotificacao,
+	ModalidadeEntrega,
 	ResultadoCancelamento,
 	StatusSolicitacao,
+	TipoVeiculo,
 } from "#/domain/models";
+import { StatusSolicitacaoBadge } from "#/presentation/flows/shared/components/StatusSolicitacaoBadge";
 import { useListarNotificacoes } from "#/presentation/hooks/services/chama";
 import { SolicitacaoCardStyles } from "./styles";
 import type { SolicitacaoCardProps } from "./types";
@@ -24,11 +26,30 @@ const RotulosStatusEntregador: Record<StatusSolicitacao, string> = {
 	[StatusSolicitacao.Cancelada]: "Cancelada",
 };
 
+const RotulosVeiculo: Record<TipoVeiculo, string> = {
+	[TipoVeiculo.Moto]: "Moto",
+	[TipoVeiculo.Carro]: "Carro",
+	[TipoVeiculo.Minivan]: "Minivan",
+};
+
+const RotulosModalidade: Record<ModalidadeEntrega, string> = {
+	[ModalidadeEntrega.Prioridade]: "Prioridade",
+	[ModalidadeEntrega.Regular]: "Regular",
+	[ModalidadeEntrega.Agrupado]: "Agrupado",
+};
+
 function formatarHora(dataIso: string): string {
 	return new Date(dataIso).toLocaleTimeString("pt-BR", {
 		hour: "2-digit",
 		minute: "2-digit",
 	});
+}
+
+function formatarValor(valor: number): string {
+	return new Intl.NumberFormat("pt-BR", {
+		style: "currency",
+		currency: "BRL",
+	}).format(valor);
 }
 
 function SolicitacaoCard({
@@ -61,14 +82,26 @@ function SolicitacaoCard({
 					<h2 className={SolicitacaoCardStyles.code}>
 						{solicitacao.codigoPedido}
 					</h2>
-					<Badge variant="secondary">{rotuloStatus}</Badge>
+					<StatusSolicitacaoBadge
+						cancelamentoPendente={cancelamentoPendente}
+						rotulo={rotuloStatus}
+						status={solicitacao.status}
+					/>
 				</div>
-				<p className={SolicitacaoCardStyles.message}>{solicitacao.mensagem}</p>
-				<p className={SolicitacaoCardStyles.store}>
-					{solicitacao.solicitante.loja}
+				<div className={SolicitacaoCardStyles.itinerary}>
+					<p className={SolicitacaoCardStyles.routeLabel}>Retirada</p>
+					<p>{solicitacao.solicitante.enderecoLoja}</p>
+					<p className={SolicitacaoCardStyles.routeLabel}>Entrega</p>
+					<p>{solicitacao.enderecoEntrega}</p>
+				</div>
+				<p className={SolicitacaoCardStyles.deliveryDetails}>
+					{RotulosVeiculo[solicitacao.tipoVeiculo]} ·{" "}
+					{RotulosModalidade[solicitacao.modalidadeEntrega]} ·{" "}
+					{formatarValor(solicitacao.valorEntrega)}
 				</p>
 			</CardHeader>
 			<CardContent className={SolicitacaoCardStyles.content}>
+				<p className={SolicitacaoCardStyles.message}>{solicitacao.mensagem}</p>
 				{solicitacaoAssumida ? (
 					<p className={SolicitacaoCardStyles.solicitantePhone}>
 						Ligar para: {solicitacao.telefoneSolicitante}
@@ -108,7 +141,7 @@ function SolicitacaoCard({
 						className={SolicitacaoCardStyles.notification}
 						key={notificacao.id}
 					>
-						Aviso push recebido às {formatarHora(notificacao.enviadaEm)}
+						Alerta no app • Chegou às {formatarHora(notificacao.enviadaEm)}
 					</p>
 				))}
 
@@ -132,7 +165,7 @@ function SolicitacaoCard({
 							onClick={aoAssumir}
 							type="button"
 						>
-							Assumir
+							Aceitar
 						</Button>
 					) : null}
 

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
@@ -41,6 +41,7 @@ import { Textarea } from "#/components/ui/textarea";
 import type { SolicitacaoDoEntregador } from "#/domain/models";
 import { useEntregadorSelecionado } from "#/presentation/flows/demo/layouts/DemoLayout/context";
 import { SolicitacaoCard } from "#/presentation/flows/entregador/components/SolicitacaoCard";
+import ChamaLogo from "#/presentation/flows/shared/components/ChamaLogo";
 import {
 	useAssumir,
 	useAtualizarEntregador,
@@ -83,6 +84,7 @@ function mascararTelefone(valor: string): string {
 }
 
 function EntregadorPage() {
+	const deviceRef = useRef<HTMLElement | null>(null);
 	const { entregadorSelecionadoId } = useEntregadorSelecionado();
 	const entregadores = useListarEntregadores();
 	const entregadorSelecionado = entregadores.data?.find(
@@ -306,15 +308,15 @@ function EntregadorPage() {
 			<section
 				aria-label="Simulação da tela do entregador em celular"
 				className={EntregadorPageStyles.device}
+				ref={deviceRef}
 			>
 				<div aria-hidden="true" className={EntregadorPageStyles.notch} />
 				<div className={EntregadorPageStyles.screen}>
 					<header className={EntregadorPageStyles.header}>
-						<h1 className={EntregadorPageStyles.title}>
-							Solicitações de contato
-						</h1>
+						<ChamaLogo perfil="entregador" />
+						<h1 className={EntregadorPageStyles.title}>Entregas disponíveis</h1>
 						<p className={EntregadorPageStyles.description}>
-							Retorne a ligação a quem pediu. Toque em Assumir antes de ligar.
+							Confira o itinerário e aceite a entrega para começar.
 						</p>
 						{entregadorSelecionado ? (
 							<p className={EntregadorPageStyles.selectedDriver}>
@@ -346,7 +348,7 @@ function EntregadorPage() {
 
 					<Card className={EntregadorPageStyles.listCard}>
 						<CardHeader>
-							<CardTitle>Minhas solicitações</CardTitle>
+							<CardTitle>Entregas</CardTitle>
 						</CardHeader>
 						<CardContent>{renderConteudoSolicitacoes()}</CardContent>
 					</Card>
@@ -361,12 +363,12 @@ function EntregadorPage() {
 				}}
 				open={solicitacaoParaAssumir !== null}
 			>
-				<DialogContent>
+				<DialogContent portalContainer={deviceRef.current}>
 					<DialogHeader>
-						<DialogTitle>Assumir solicitação</DialogTitle>
+						<DialogTitle>Aceitar solicitação</DialogTitle>
 						<DialogDescription>
-							Confirme seu telefone para que o Solicitante possa retornar o
-							contato.
+							Confirme seu telefone para que a loja possa falar com você durante
+							a entrega.
 						</DialogDescription>
 					</DialogHeader>
 					<Form {...formularioAssumir}>
@@ -411,7 +413,7 @@ function EntregadorPage() {
 								>
 									{atualizarEntregador.isPending || assumir.isPending
 										? "Salvando…"
-										: "Confirmar e assumir"}
+										: "Confirmar"}
 								</Button>
 							</DialogFooter>
 						</form>
@@ -427,12 +429,11 @@ function EntregadorPage() {
 				}}
 				open={solicitacaoParaConcluir !== null}
 			>
-				<AlertDialogContent>
+				<AlertDialogContent portalContainer={deviceRef.current}>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Concluir atendimento?</AlertDialogTitle>
+						<AlertDialogTitle>Concluir entrega</AlertDialogTitle>
 						<AlertDialogDescription>
-							Confirme que você já retornou o contato sobre{" "}
-							{solicitacaoParaConcluir?.codigoPedido}.
+							Confirme que você já concluiu a entrega.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
@@ -444,7 +445,7 @@ function EntregadorPage() {
 							onClick={concluirSolicitacao}
 							type="button"
 						>
-							{concluir.isPending ? "Concluindo…" : "Confirmar conclusão"}
+							{concluir.isPending ? "Concluindo…" : "Confirmar"}
 						</Button>
 					</AlertDialogFooter>
 				</AlertDialogContent>
@@ -458,7 +459,7 @@ function EntregadorPage() {
 				}}
 				open={solicitacaoParaCancelar !== null}
 			>
-				<DialogContent>
+				<DialogContent portalContainer={deviceRef.current}>
 					<DialogHeader>
 						<DialogTitle>Pedir cancelamento</DialogTitle>
 						<DialogDescription>

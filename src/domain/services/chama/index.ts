@@ -1,10 +1,13 @@
 import type {
 	Entregador,
+	FormaPagamento,
+	ModalidadeEntrega,
 	Notificacao,
 	SolicitacaoDoAdmin,
 	SolicitacaoDoEntregador,
 	SolicitacaoDoSolicitante,
 	StatusSolicitacao,
+	TipoVeiculo,
 } from "#/domain/models";
 
 interface EnvelopeServico<T> {
@@ -14,11 +17,13 @@ interface EnvelopeServico<T> {
 }
 
 interface DadosNovaSolicitacao {
-	codigoPedido: string;
 	mensagem: string;
+	enderecoEntrega: string;
+	tipoVeiculo: TipoVeiculo;
+	modalidadeEntrega: ModalidadeEntrega;
+	formaPagamento: FormaPagamento;
 	telefoneSolicitante: string;
 	solicitanteId: string;
-	duplicidadeIgnorada: boolean;
 }
 
 interface FiltrosAdmin {
@@ -37,7 +42,6 @@ type DecisaoCancelamento = "aceitar" | "manter";
 
 interface ChamaService {
 	definirErroSimulado(ativado: boolean): void;
-	verificarDuplicidade(codigoPedido: string): Promise<EnvelopeServico<boolean>>;
 	criarSolicitacao(
 		dados: DadosNovaSolicitacao,
 	): Promise<EnvelopeServico<SolicitacaoDoSolicitante>>;

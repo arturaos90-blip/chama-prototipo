@@ -5,7 +5,10 @@ const SolicitacaoCardStyles = {
 	code: "font-semibold text-base",
 	content: "flex flex-col gap-3",
 	message: "whitespace-pre-wrap text-sm",
-	store: "font-medium text-sm",
+	itinerary:
+		"flex flex-col gap-1 border-l-2 border-muted-foreground/20 pl-3 text-xs leading-relaxed text-muted-foreground",
+	routeLabel: "font-semibold text-foreground/70",
+	deliveryDetails: "text-xs text-muted-foreground",
 	solicitantePhone: "rounded-lg bg-muted px-3 py-2 text-sm",
 	notifications: "flex flex-col gap-2",
 	notificationsLabel: "sr-only",

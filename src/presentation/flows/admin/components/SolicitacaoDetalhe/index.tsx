@@ -1,5 +1,4 @@
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
@@ -10,9 +9,12 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import {
 	CanalNotificacao,
+	ModalidadeEntrega,
 	ResultadoCancelamento,
 	StatusSolicitacao,
+	TipoVeiculo,
 } from "#/domain/models";
+import { StatusSolicitacaoBadge } from "#/presentation/flows/shared/components/StatusSolicitacaoBadge";
 import { useListarNotificacoes } from "#/presentation/hooks/services/chama";
 import { SolicitacaoDetalheStyles } from "./styles";
 import type { SolicitacaoDetalheProps } from "./types";
@@ -27,6 +29,18 @@ const RotulosStatusAdmin: Record<StatusSolicitacao, string> = {
 const RotulosCanal: Record<CanalNotificacao, string> = {
 	[CanalNotificacao.Push]: "Push simulado",
 	[CanalNotificacao.Sms]: "SMS simulado",
+};
+
+const RotulosVeiculo: Record<TipoVeiculo, string> = {
+	[TipoVeiculo.Moto]: "Moto",
+	[TipoVeiculo.Carro]: "Carro",
+	[TipoVeiculo.Minivan]: "Minivan",
+};
+
+const RotulosModalidade: Record<ModalidadeEntrega, string> = {
+	[ModalidadeEntrega.Prioridade]: "Prioridade",
+	[ModalidadeEntrega.Regular]: "Regular",
+	[ModalidadeEntrega.Agrupado]: "Agrupado",
 };
 
 interface EventoLinhaDoTempo {
@@ -219,9 +233,19 @@ function SolicitacaoDetalhe({
 			<div className={SolicitacaoDetalheStyles.content}>
 				<div className={SolicitacaoDetalheStyles.statusRow}>
 					<span className={SolicitacaoDetalheStyles.statusLabel}>Status</span>
-					<Badge variant="secondary">
-						{RotulosStatusAdmin[solicitacao.status]}
-					</Badge>
+					<div className={SolicitacaoDetalheStyles.statusBadges}>
+						<StatusSolicitacaoBadge
+							rotulo={RotulosStatusAdmin[solicitacao.status]}
+							status={solicitacao.status}
+						/>
+						{resultadoCancelamento === ResultadoCancelamento.Pendente ? (
+							<StatusSolicitacaoBadge
+								cancelamentoPendente
+								rotulo="Cancelamento pedido"
+								status={solicitacao.status}
+							/>
+						) : null}
+					</div>
 				</div>
 
 				<Card>
@@ -250,11 +274,34 @@ function SolicitacaoDetalhe({
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Mensagem</CardTitle>
+						<CardTitle>Dados da entrega</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<p className={SolicitacaoDetalheStyles.preserveWhitespace}>
-							{solicitacao.mensagem}
+						<p className={SolicitacaoDetalheStyles.bodyText}>
+							<strong>Mensagem: </strong>
+							<span className={SolicitacaoDetalheStyles.preserveWhitespace}>
+								{solicitacao.mensagem}
+							</span>
+						</p>
+						<p className={SolicitacaoDetalheStyles.bodyText}>
+							<strong>Destino: </strong>
+							{solicitacao.enderecoEntrega}
+						</p>
+						<p className={SolicitacaoDetalheStyles.bodyText}>
+							<strong>Veículo: </strong>
+							{RotulosVeiculo[solicitacao.tipoVeiculo]}
+						</p>
+						<p className={SolicitacaoDetalheStyles.bodyText}>
+							<strong>Modalidade: </strong>
+							{RotulosModalidade[solicitacao.modalidadeEntrega]} ·{" "}
+							{new Intl.NumberFormat("pt-BR", {
+								style: "currency",
+								currency: "BRL",
+							}).format(solicitacao.valorEntrega)}
+						</p>
+						<p className={SolicitacaoDetalheStyles.bodyText}>
+							<strong>Pagamento: </strong>
+							{solicitacao.formaPagamento}
 						</p>
 					</CardContent>
 				</Card>
@@ -298,7 +345,7 @@ function SolicitacaoDetalhe({
 							</p>
 							{resultadoCancelamento === ResultadoCancelamento.Pendente ? (
 								<Alert>
-									<AlertTitle>Aguardando avaliação</AlertTitle>
+									<AlertTitle>Pedido pendente de decisão</AlertTitle>
 									<AlertDescription>
 										Revise o motivo e escolha como seguir.
 									</AlertDescription>

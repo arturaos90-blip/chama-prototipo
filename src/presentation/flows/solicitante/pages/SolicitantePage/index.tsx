@@ -1,25 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Info } from "lucide-react";
+import type { DefaultValues } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "#/components/ui/alert-dialog";
-import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
-	CardFooter,
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
@@ -39,112 +27,173 @@ import {
 	FormMessage,
 } from "#/components/ui/form";
 import { Input } from "#/components/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
 import { Skeleton } from "#/components/ui/skeleton";
 import { Textarea } from "#/components/ui/textarea";
-import { StatusSolicitacao } from "#/domain/models";
 import {
-	useCancelarEnviada,
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
+import {
+	FormaPagamento,
+	ModalidadeEntrega,
+	StatusSolicitacao,
+	TipoVeiculo,
+	ValoresEntrega,
+} from "#/domain/models";
+import ChamaLogo from "#/presentation/flows/shared/components/ChamaLogo";
+import { StatusSolicitacaoBadge } from "#/presentation/flows/shared/components/StatusSolicitacaoBadge";
+import {
 	useCriarSolicitacao,
 	useListarDoSolicitante,
-	useVerificarDuplicidade,
 } from "#/presentation/hooks/services/chama";
 import { NovaSolicitacaoSchema } from "./schema";
 import { SolicitantePageStyles } from "./styles";
 import type { SolicitacaoFormValues } from "./types";
 
 const SOLICITANTE_ID = "solicitante-aurora";
+const ENDERECO_COLETA_PADRAO =
+	"Loja Aurora — Rua Engenheiro Francisco Azevedo, 155";
 
-const ValoresIniciaisSolicitacao: SolicitacaoFormValues = {
-	codigoPedido: "",
-	mensagem: "",
-	telefoneSolicitante: "",
-};
+const OpcoesVeiculo = [
+	{
+		value: TipoVeiculo.Moto,
+		label: "Moto",
+		description: "Pequenos volumes e entregas ágeis.",
+	},
+	{
+		value: TipoVeiculo.Carro,
+		label: "Carro",
+		description: "Mais espaço para caixas e compras.",
+	},
+	{
+		value: TipoVeiculo.Minivan,
+		label: "Minivan",
+		description: "Volumes grandes ou várias caixas.",
+	},
+];
+
+const OpcoesModalidade = [
+	{
+		value: ModalidadeEntrega.Prioridade,
+		label: "Prioridade",
+		description: "Para entregas com mais urgência.",
+	},
+	{
+		value: ModalidadeEntrega.Regular,
+		label: "Regular",
+		description: "Equilíbrio entre prazo e valor.",
+	},
+	{
+		value: ModalidadeEntrega.Agrupado,
+		label: "Agrupado",
+		description: "Mais econômico, com outras entregas.",
+	},
+];
 
 const RotulosStatusSolicitante: Record<StatusSolicitacao, string> = {
 	[StatusSolicitacao.Enviada]: "Aguardando entregador",
-	[StatusSolicitacao.EmAndamento]: "Entregador vai retornar",
-	[StatusSolicitacao.Atendida]: "Contato feito",
+	[StatusSolicitacao.EmAndamento]: "Em andamento",
+	[StatusSolicitacao.Atendida]: "Concluída",
 	[StatusSolicitacao.Cancelada]: "Cancelada",
 };
+
+const RotulosVeiculo: Record<TipoVeiculo, string> = {
+	[TipoVeiculo.Moto]: "Moto",
+	[TipoVeiculo.Carro]: "Carro",
+	[TipoVeiculo.Minivan]: "Minivan",
+};
+
+const RotulosModalidade: Record<ModalidadeEntrega, string> = {
+	[ModalidadeEntrega.Prioridade]: "Prioridade",
+	[ModalidadeEntrega.Regular]: "Regular",
+	[ModalidadeEntrega.Agrupado]: "Agrupado",
+};
+
+const ValoresIniciaisSolicitacao: DefaultValues<SolicitacaoFormValues> = {
+	mensagem: "",
+	enderecoEntrega: "",
+	formaPagamento: FormaPagamento.CartaoCadastrado,
+	telefoneSolicitante: "",
+};
+
+function mascararTelefone(valor: string): string {
+	const digitos = valor.replace(/\D/g, "").slice(0, 11);
+
+	if (digitos.length === 0) {
+		return "";
+	}
+
+	if (digitos.length <= 2) {
+		return `(${digitos}`;
+	}
+
+	const ddd = digitos.slice(0, 2);
+	const numero = digitos.slice(2);
+
+	if (numero.length <= 4) {
+		return `(${ddd}) ${numero}`;
+	}
+
+	const tamanhoPrefixo = digitos.length > 10 ? 5 : 4;
+
+	return `(${ddd}) ${numero.slice(0, tamanhoPrefixo)}-${numero.slice(tamanhoPrefixo)}`;
+}
+
+function formatarDataHora(dataIso: string): string {
+	return new Date(dataIso).toLocaleString("pt-BR", {
+		dateStyle: "short",
+		timeStyle: "short",
+	});
+}
+
+function formatarValor(valor: number): string {
+	return new Intl.NumberFormat("pt-BR", {
+		style: "currency",
+		currency: "BRL",
+	}).format(valor);
+}
 
 function SolicitantePage() {
 	const form = useForm<SolicitacaoFormValues>({
 		resolver: zodResolver(NovaSolicitacaoSchema),
 		defaultValues: ValoresIniciaisSolicitacao,
 	});
-	const [codigoVerificado, setCodigoVerificado] = useState(false);
-	const [avisoDuplicidadeDispensado, setAvisoDuplicidadeDispensado] =
-		useState(false);
-	const codigoPedido = form.watch("codigoPedido");
-	const mensagem = form.watch("mensagem");
-	const duplicidade = useVerificarDuplicidade(codigoPedido, codigoVerificado);
+	const enderecoEntrega = useWatch({
+		control: form.control,
+		name: "enderecoEntrega",
+	});
+	const tipoVeiculoSelecionado = useWatch({
+		control: form.control,
+		name: "tipoVeiculo",
+	});
+	const mensagem = useWatch({
+		control: form.control,
+		name: "mensagem",
+	});
 	const solicitacoes = useListarDoSolicitante(SOLICITANTE_ID);
 	const criarSolicitacao = useCriarSolicitacao();
-	const cancelarEnviada = useCancelarEnviada();
-	const consultaDuplicidadeAtual =
-		codigoVerificado && duplicidade.isSuccess && !duplicidade.isFetching;
-	const duplicidadeEncontrada =
-		consultaDuplicidadeAtual && duplicidade.data === true;
-	const mostrarAvisoDuplicidade =
-		duplicidadeEncontrada && !avisoDuplicidadeDispensado;
-	const enviandoFormulario =
-		form.formState.isSubmitting || criarSolicitacao.isPending;
+	const exibirModalidades =
+		enderecoEntrega.trim().length > 0 && tipoVeiculoSelecionado !== undefined;
 
-	function criarNovaSolicitacao(
-		dados: SolicitacaoFormValues,
-		duplicidadeIgnorada: boolean,
-	) {
+	function enviarSolicitacao(dados: SolicitacaoFormValues) {
 		criarSolicitacao.mutate(
 			{
 				...dados,
 				solicitanteId: SOLICITANTE_ID,
-				duplicidadeIgnorada,
 			},
 			{
-				onSuccess: () => {
-					form.reset(ValoresIniciaisSolicitacao);
-					setCodigoVerificado(false);
-					setAvisoDuplicidadeDispensado(false);
-				},
+				onSuccess: () => form.reset(ValoresIniciaisSolicitacao),
 			},
 		);
-	}
-
-	async function enviarSolicitacao(dados: SolicitacaoFormValues) {
-		setCodigoVerificado(true);
-
-		let codigoDuplicado = false;
-
-		if (consultaDuplicidadeAtual) {
-			codigoDuplicado = duplicidade.data;
-		} else {
-			const resultado = await duplicidade.refetch();
-
-			if (resultado.isError || resultado.data === undefined) {
-				return;
-			}
-
-			codigoDuplicado = resultado.data;
-		}
-
-		if (codigoDuplicado) {
-			setAvisoDuplicidadeDispensado(false);
-			return;
-		}
-
-		criarNovaSolicitacao(dados, false);
-	}
-
-	function continuarComDuplicidade(dados: SolicitacaoFormValues) {
-		setAvisoDuplicidadeDispensado(true);
-		criarNovaSolicitacao(dados, true);
-	}
-
-	function verificarCodigoAoSair(codigo: string) {
-		const codigoPreenchido = codigo.trim().length > 0;
-
-		setCodigoVerificado(codigoPreenchido);
-		setAvisoDuplicidadeDispensado(false);
 	}
 
 	function renderListaSolicitacoes() {
@@ -188,7 +237,7 @@ function SolicitantePage() {
 					<EmptyHeader>
 						<EmptyTitle>Você ainda não fez solicitações</EmptyTitle>
 						<EmptyDescription>
-							Quando pedir contato, suas solicitações aparecerão aqui.
+							Quando solicitar uma entrega, ela aparecerá aqui.
 						</EmptyDescription>
 					</EmptyHeader>
 				</Empty>
@@ -219,57 +268,48 @@ function SolicitantePage() {
 					<Card key={solicitacao.id}>
 						<CardContent className="flex flex-col gap-3">
 							<div className={SolicitantePageStyles.requestHeader}>
-								<h3 className={SolicitantePageStyles.requestCode}>
-									{solicitacao.codigoPedido}
-								</h3>
-								<Badge variant="secondary">
-									{RotulosStatusSolicitante[solicitacao.status]}
-								</Badge>
+								<div className={SolicitantePageStyles.requestCodeGroup}>
+									<h3 className={SolicitantePageStyles.requestCode}>
+										{solicitacao.codigoPedido}
+									</h3>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<button
+													aria-label="Informações sobre o código do pedido"
+													className={SolicitantePageStyles.codeInfoTrigger}
+													type="button"
+												>
+													<Info aria-hidden="true" size={14} />
+												</button>
+											</TooltipTrigger>
+											<TooltipContent>Código do pedido</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
+								<StatusSolicitacaoBadge
+									rotulo={RotulosStatusSolicitante[solicitacao.status]}
+									status={solicitacao.status}
+								/>
 							</div>
-							<p className={SolicitantePageStyles.requestMessage}>
-								{solicitacao.mensagem}
-							</p>
-							<p className={SolicitantePageStyles.requestMeta}>
-								Entregador: {solicitacao.entregador.nome}
-							</p>
+							<div className={SolicitantePageStyles.requestDetails}>
+								<p>{solicitacao.enderecoEntrega}</p>
+								<p className={SolicitantePageStyles.requestMessage}>
+									{solicitacao.mensagem}
+								</p>
+								<p className={SolicitantePageStyles.requestMeta}>
+									{RotulosVeiculo[solicitacao.tipoVeiculo]} ·{" "}
+									{RotulosModalidade[solicitacao.modalidadeEntrega]} ·{" "}
+									{formatarValor(solicitacao.valorEntrega)}
+								</p>
+							</div>
+							<time
+								className={SolicitantePageStyles.requestDate}
+								dateTime={solicitacao.criadaEm}
+							>
+								Solicitada em {formatarDataHora(solicitacao.criadaEm)}
+							</time>
 						</CardContent>
-						{solicitacao.status === StatusSolicitacao.Enviada ? (
-							<CardFooter className={SolicitantePageStyles.requestFooter}>
-								<AlertDialog>
-									<AlertDialogTrigger asChild>
-										<Button
-											disabled={cancelarEnviada.isPending}
-											type="button"
-											variant="outline"
-										>
-											Cancelar
-										</Button>
-									</AlertDialogTrigger>
-									<AlertDialogContent>
-										<AlertDialogHeader>
-											<AlertDialogTitle>
-												Cancelar esta solicitação?
-											</AlertDialogTitle>
-											<AlertDialogDescription>
-												O pedido de contato ainda está aguardando o entregador.
-											</AlertDialogDescription>
-										</AlertDialogHeader>
-										<AlertDialogFooter>
-											<AlertDialogCancel>Voltar</AlertDialogCancel>
-											<AlertDialogAction
-												disabled={cancelarEnviada.isPending}
-												onClick={() => cancelarEnviada.mutate(solicitacao.id)}
-												variant="destructive"
-											>
-												{cancelarEnviada.isPending
-													? "Cancelando…"
-													: "Confirmar cancelamento"}
-											</AlertDialogAction>
-										</AlertDialogFooter>
-									</AlertDialogContent>
-								</AlertDialog>
-							</CardFooter>
-						) : null}
 					</Card>
 				))}
 			</div>
@@ -279,12 +319,11 @@ function SolicitantePage() {
 	return (
 		<main className={SolicitantePageStyles.container}>
 			<header className={SolicitantePageStyles.header}>
-				<h1 className={SolicitantePageStyles.title}>
-					Pedir contato com o entregador
-				</h1>
+				<ChamaLogo perfil="solicitante" />
+				<h1 className={SolicitantePageStyles.title}>Solicitação de entrega</h1>
 				<p className={SolicitantePageStyles.description}>
-					Informe o código do pedido e deixe uma mensagem. O entregador é
-					avisado na hora.
+					Preencha os dados da coleta e entrega para chamar um entregador até a
+					sua loja.
 				</p>
 			</header>
 
@@ -293,7 +332,7 @@ function SolicitantePage() {
 					<CardHeader>
 						<CardTitle>Nova solicitação</CardTitle>
 						<CardDescription>
-							Preencha os dados para avisar o entregador.
+							Informe o destino, o veículo e o contato para iniciar a corrida.
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -303,31 +342,34 @@ function SolicitantePage() {
 								onSubmit={form.handleSubmit(enviarSolicitacao)}
 								noValidate
 							>
+								<div className={SolicitantePageStyles.readOnlyField}>
+									<label
+										className={SolicitantePageStyles.readOnlyLabel}
+										htmlFor="pickup-address"
+									>
+										Retirada / coleta
+									</label>
+									<Input
+										className={SolicitantePageStyles.readOnlyInput}
+										id="pickup-address"
+										readOnly
+										value={ENDERECO_COLETA_PADRAO}
+									/>
+								</div>
+
 								<FormField
 									control={form.control}
-									name="codigoPedido"
+									name="enderecoEntrega"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>Código do pedido *</FormLabel>
+											<FormLabel>Endereço de entrega *</FormLabel>
 											<FormControl>
 												<Input
-													autoComplete="off"
-													placeholder="Ex.: PED-1042"
+													autoComplete="street-address"
+													placeholder="Rua, número, bairro e cidade"
 													{...field}
-													onBlur={() => {
-														field.onBlur();
-														verificarCodigoAoSair(field.value);
-													}}
-													onChange={(event) => {
-														field.onChange(event);
-														setCodigoVerificado(false);
-														setAvisoDuplicidadeDispensado(false);
-													}}
 												/>
 											</FormControl>
-											<FormDescription>
-												Usado só como referência.
-											</FormDescription>
 											<FormMessage />
 										</FormItem>
 									)}
@@ -338,23 +380,142 @@ function SolicitantePage() {
 									name="mensagem"
 									render={({ field }) => (
 										<FormItem>
-											<div className={SolicitantePageStyles.fieldLabelRow}>
-												<FormLabel>Mensagem *</FormLabel>
-												<span
-													aria-live="polite"
-													className={SolicitantePageStyles.characterCount}
-												>
-													{mensagem.length}/200
-												</span>
-											</div>
+											<FormLabel>Mensagem *</FormLabel>
 											<FormControl>
 												<Textarea
 													maxLength={200}
-													placeholder="Conte brevemente o motivo do contato."
+													placeholder="Inclua uma orientação para a entrega."
 													rows={4}
 													{...field}
 												/>
 											</FormControl>
+											<FormDescription>{mensagem.length}/200</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="tipoVeiculo"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Tipo de veículo *</FormLabel>
+											<div
+												aria-label="Tipo de veículo"
+												className={SolicitantePageStyles.optionGrid}
+												role="radiogroup"
+											>
+												{OpcoesVeiculo.map((opcao) => (
+													<label
+														className={`${SolicitantePageStyles.option} ${field.value === opcao.value ? SolicitantePageStyles.optionSelected : ""}`}
+														key={opcao.value}
+													>
+														<input
+															checked={field.value === opcao.value}
+															className="sr-only"
+															name={field.name}
+															onBlur={field.onBlur}
+															onChange={() => field.onChange(opcao.value)}
+															ref={field.ref}
+															type="radio"
+															value={opcao.value}
+														/>
+														<span className={SolicitantePageStyles.optionTitle}>
+															{opcao.label}
+														</span>
+														<span
+															className={
+																SolicitantePageStyles.optionDescription
+															}
+														>
+															{opcao.description}
+														</span>
+													</label>
+												))}
+											</div>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								{exibirModalidades ? (
+									<FormField
+										control={form.control}
+										name="modalidadeEntrega"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Modalidade e valor da entrega *</FormLabel>
+												<div
+													aria-label="Modalidade e valor da entrega"
+													className={SolicitantePageStyles.optionGrid}
+													role="radiogroup"
+												>
+													{OpcoesModalidade.map((opcao) => (
+														<label
+															className={`${SolicitantePageStyles.option} ${field.value === opcao.value ? SolicitantePageStyles.optionSelected : ""}`}
+															key={opcao.value}
+														>
+															<input
+																checked={field.value === opcao.value}
+																className="sr-only"
+																name={field.name}
+																onBlur={field.onBlur}
+																onChange={() => field.onChange(opcao.value)}
+																ref={field.ref}
+																type="radio"
+																value={opcao.value}
+															/>
+															<span
+																className={SolicitantePageStyles.optionTitle}
+															>
+																{opcao.label}
+															</span>
+															<span
+																className={SolicitantePageStyles.optionPrice}
+															>
+																{formatarValor(ValoresEntrega[opcao.value])}
+															</span>
+															<span
+																className={
+																	SolicitantePageStyles.optionDescription
+																}
+															>
+																{opcao.description}
+															</span>
+														</label>
+													))}
+												</div>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								) : null}
+
+								<FormField
+									control={form.control}
+									name="formaPagamento"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Pagamento *</FormLabel>
+											<Select
+												onValueChange={field.onChange}
+												value={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Selecione o pagamento" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value={FormaPagamento.CartaoCadastrado}>
+														Cartão cadastrado
+													</SelectItem>
+													<SelectItem value={FormaPagamento.Pix}>
+														Pix
+													</SelectItem>
+												</SelectContent>
+											</Select>
 											<FormMessage />
 										</FormItem>
 									)}
@@ -365,92 +526,37 @@ function SolicitantePage() {
 									name="telefoneSolicitante"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>Seu telefone para retorno *</FormLabel>
+											<FormLabel>Telefone do solicitante *</FormLabel>
 											<FormControl>
 												<Input
 													autoComplete="tel"
-													inputMode="tel"
-													placeholder="(11) 98888-0001"
+													inputMode="numeric"
+													placeholder="(11) 99999-9999"
 													{...field}
+													onChange={(event) => {
+														field.onChange(
+															mascararTelefone(event.target.value),
+														);
+													}}
 												/>
 											</FormControl>
 											<FormDescription>
-												O entregador ligará para este número.
+												O entregador poderá ligar ou mandar mensagem neste
+												número se precisar.
 											</FormDescription>
 											<FormMessage />
 										</FormItem>
 									)}
 								/>
 
-								{codigoVerificado && duplicidade.isFetching ? (
-									<p
-										aria-live="polite"
-										className="text-sm text-muted-foreground"
-									>
-										Verificando solicitações abertas para este código…
-									</p>
-								) : null}
-
-								{codigoVerificado && duplicidade.isError ? (
-									<Alert variant="destructive">
-										<AlertTitle>
-											Não foi possível verificar repetição
-										</AlertTitle>
-										<AlertDescription
-											className={SolicitantePageStyles.errorContent}
-										>
-											<span>Tente verificar o código novamente.</span>
-											<Button
-												disabled={duplicidade.isFetching}
-												onClick={() => {
-													void duplicidade.refetch();
-												}}
-												type="button"
-												variant="outline"
-											>
-												Tentar de novo
-											</Button>
-										</AlertDescription>
-									</Alert>
-								) : null}
-
-								{mostrarAvisoDuplicidade ? (
-									<Alert>
-										<AlertTitle>Possível repetição</AlertTitle>
-										<AlertDescription>
-											Já existe uma solicitação aberta para o código{" "}
-											{codigoPedido}.
-										</AlertDescription>
-										<div className={SolicitantePageStyles.alertActions}>
-											<Button
-												onClick={() => {
-													void form.handleSubmit(continuarComDuplicidade)();
-												}}
-												type="button"
-											>
-												Continuar mesmo assim
-											</Button>
-											<Button
-												onClick={() => setAvisoDuplicidadeDispensado(true)}
-												type="button"
-												variant="outline"
-											>
-												Cancelar
-											</Button>
-										</div>
-									</Alert>
-								) : null}
-
 								<Button
 									className={SolicitantePageStyles.submit}
-									disabled={enviandoFormulario}
+									disabled={criarSolicitacao.isPending}
 									type="submit"
 								>
 									{criarSolicitacao.isPending
-										? "Enviando…"
-										: form.formState.isSubmitting
-											? "Verificando…"
-											: "Pedir contato"}
+										? "Solicitando…"
+										: "Solicitar entrega"}
 								</Button>
 							</form>
 						</Form>
@@ -461,7 +567,7 @@ function SolicitantePage() {
 					<CardHeader>
 						<CardTitle>Minhas solicitações</CardTitle>
 						<CardDescription>
-							Acompanhe o status dos seus pedidos de contato.
+							Acompanhe o status das suas solicitações
 						</CardDescription>
 					</CardHeader>
 					<CardContent>{renderListaSolicitacoes()}</CardContent>

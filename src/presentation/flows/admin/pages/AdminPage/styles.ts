@@ -1,6 +1,6 @@
 const AdminPageStyles = {
 	container: "mx-auto w-full max-w-7xl px-6 py-10",
-	header: "flex flex-col gap-3",
+	header: "flex flex-col items-start gap-3 text-left",
 	title: "font-semibold text-3xl tracking-tight",
 	description: "max-w-4xl text-base text-muted-foreground",
 	content: "mt-8 flex flex-col gap-6",
@@ -25,13 +25,12 @@ const AdminPageStyles = {
 	tableCode: "font-medium",
 	tableRequester: "flex flex-col gap-1",
 	tableSubtext: "text-xs text-muted-foreground",
-	tableStatus: "capitalize",
 	empty: "min-h-56",
 	errorContent: "flex flex-col items-start gap-3 sm:flex-row sm:items-center",
 	skeletonMetrics: "grid gap-3 sm:grid-cols-2 lg:grid-cols-5",
 	skeletonMetric: "h-24",
 	skeletonTable: "h-72",
-	sheetContent: "w-full overflow-y-auto sm:max-w-xl",
+	sheetContent: "h-full w-full overflow-y-auto sm:max-w-xl",
 };
 
 export { AdminPageStyles };

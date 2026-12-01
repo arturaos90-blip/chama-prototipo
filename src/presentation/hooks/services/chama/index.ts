@@ -12,4 +12,3 @@ export { useListarNotificacoes } from "./useListarNotificacoes";
 export { useListarParaAdmin } from "./useListarParaAdmin";
 export { usePedirCancelamento } from "./usePedirCancelamento";
 export { useReiniciarDemonstracao } from "./useReiniciarDemonstracao";
-export { useVerificarDuplicidade } from "./useVerificarDuplicidade";

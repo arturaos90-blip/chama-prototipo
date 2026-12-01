@@ -9,48 +9,85 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ChamaRouteImport } from './routes/_chama'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as XprintsPreviewIndexRouteImport } from './routes/xprints/preview/index'
+import { Route as ChamaSolicitanteRouteImport } from './routes/_chama/solicitante'
+import { Route as ChamaEntregadorRouteImport } from './routes/_chama/entregador'
+import { Route as ChamaAdminRouteImport } from './routes/_chama/admin'
 
+const ChamaRoute = ChamaRouteImport.update({
+  id: '/_chama',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const XprintsPreviewIndexRoute = XprintsPreviewIndexRouteImport.update({
-  id: '/xprints/preview/',
-  path: '/xprints/preview/',
-  getParentRoute: () => rootRouteImport,
+const ChamaSolicitanteRoute = ChamaSolicitanteRouteImport.update({
+  id: '/solicitante',
+  path: '/solicitante',
+  getParentRoute: () => ChamaRoute,
+} as any)
+const ChamaEntregadorRoute = ChamaEntregadorRouteImport.update({
+  id: '/entregador',
+  path: '/entregador',
+  getParentRoute: () => ChamaRoute,
+} as any)
+const ChamaAdminRoute = ChamaAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => ChamaRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/xprints/preview/': typeof XprintsPreviewIndexRoute
+  '/admin': typeof ChamaAdminRoute
+  '/entregador': typeof ChamaEntregadorRoute
+  '/solicitante': typeof ChamaSolicitanteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/xprints/preview': typeof XprintsPreviewIndexRoute
+  '/admin': typeof ChamaAdminRoute
+  '/entregador': typeof ChamaEntregadorRoute
+  '/solicitante': typeof ChamaSolicitanteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/xprints/preview/': typeof XprintsPreviewIndexRoute
+  '/_chama': typeof ChamaRouteWithChildren
+  '/_chama/admin': typeof ChamaAdminRoute
+  '/_chama/entregador': typeof ChamaEntregadorRoute
+  '/_chama/solicitante': typeof ChamaSolicitanteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/xprints/preview/'
+  fullPaths: '/' | '/admin' | '/entregador' | '/solicitante'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/xprints/preview'
-  id: '__root__' | '/' | '/xprints/preview/'
+  to: '/' | '/admin' | '/entregador' | '/solicitante'
+  id:
+    | '__root__'
+    | '/'
+    | '/_chama'
+    | '/_chama/admin'
+    | '/_chama/entregador'
+    | '/_chama/solicitante'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  XprintsPreviewIndexRoute: typeof XprintsPreviewIndexRoute
+  ChamaRoute: typeof ChamaRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_chama': {
+      id: '/_chama'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ChamaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -58,19 +95,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/xprints/preview/': {
-      id: '/xprints/preview/'
-      path: '/xprints/preview'
-      fullPath: '/xprints/preview/'
-      preLoaderRoute: typeof XprintsPreviewIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_chama/solicitante': {
+      id: '/_chama/solicitante'
+      path: '/solicitante'
+      fullPath: '/solicitante'
+      preLoaderRoute: typeof ChamaSolicitanteRouteImport
+      parentRoute: typeof ChamaRoute
+    }
+    '/_chama/entregador': {
+      id: '/_chama/entregador'
+      path: '/entregador'
+      fullPath: '/entregador'
+      preLoaderRoute: typeof ChamaEntregadorRouteImport
+      parentRoute: typeof ChamaRoute
+    }
+    '/_chama/admin': {
+      id: '/_chama/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof ChamaAdminRouteImport
+      parentRoute: typeof ChamaRoute
     }
   }
 }
 
+interface ChamaRouteChildren {
+  ChamaAdminRoute: typeof ChamaAdminRoute
+  ChamaEntregadorRoute: typeof ChamaEntregadorRoute
+  ChamaSolicitanteRoute: typeof ChamaSolicitanteRoute
+}
+
+const ChamaRouteChildren: ChamaRouteChildren = {
+  ChamaAdminRoute: ChamaAdminRoute,
+  ChamaEntregadorRoute: ChamaEntregadorRoute,
+  ChamaSolicitanteRoute: ChamaSolicitanteRoute,
+}
+
+const ChamaRouteWithChildren = ChamaRoute._addFileChildren(ChamaRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  XprintsPreviewIndexRoute: XprintsPreviewIndexRoute,
+  ChamaRoute: ChamaRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
