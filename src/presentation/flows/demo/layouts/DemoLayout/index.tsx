@@ -1,4 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "#/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Switch } from "#/components/ui/switch";
+import ChamaLogo from "#/presentation/flows/shared/components/ChamaLogo";
 import {
 	useDefinirErroSimulado,
 	useListarEntregadores,
@@ -30,6 +32,11 @@ function DemoLayout() {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
+	const mostrarCabecalhoPerfil =
+		pathname === "/solicitante" || pathname === "/admin";
+	const perfilCabecalho = pathname === "/admin" ? "admin" : "solicitante";
+	const saudacaoPerfil =
+		pathname === "/admin" ? "Olá, Adm!" : "Olá, Loja Aurora";
 	const entregadores = useListarEntregadores();
 	const definirErroSimulado = useDefinirErroSimulado();
 	const reiniciarDemonstracao = useReiniciarDemonstracao();
@@ -75,7 +82,7 @@ function DemoLayout() {
 								return (
 									<Link
 										aria-current={perfilAtivo ? "page" : undefined}
-										className={`${DemoLayoutStyles.navigationItem} ${perfilAtivo ? DemoLayoutStyles.navigationItemActive : ""}`}
+										className={`${DemoLayoutStyles.navigationItem} ${perfilAtivo ? DemoLayoutStyles.navigationItemActive : DemoLayoutStyles.navigationItemInactive}`}
 										key={perfil.to}
 										to={perfil.to}
 									>
@@ -125,6 +132,7 @@ function DemoLayout() {
 									<Switch
 										aria-label="Ativar erro simulado do serviço"
 										checked={erroSimuladoAtivado}
+										className={DemoLayoutStyles.switch}
 										disabled={definirErroSimulado.isPending}
 										onCheckedChange={alterarErroSimulado}
 									/>
@@ -146,6 +154,19 @@ function DemoLayout() {
 					</div>
 				</div>
 			</header>
+
+			{mostrarCabecalhoPerfil ? (
+				<div className={DemoLayoutStyles.logoStrip}>
+					<ChamaLogo perfil={perfilCabecalho} />
+					<div className={DemoLayoutStyles.profileBadge}>
+						<span>{saudacaoPerfil}</span>
+						<UserRound
+							aria-hidden="true"
+							className={DemoLayoutStyles.profileIcon}
+						/>
+					</div>
+				</div>
+			) : null}
 
 			<EntregadorSelecionadoContext.Provider
 				value={entregadorSelecionadoContextValue}

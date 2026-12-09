@@ -23,7 +23,7 @@ function ChamaLogo({ perfil }: ChamaLogoProps) {
 		<div className={ChamaLogoStyles.container[perfil]}>
 			<img
 				alt={logo.alt}
-				className={ChamaLogoStyles.image}
+				className={ChamaLogoStyles.image[perfil]}
 				height={72}
 				src={logo.src}
 				width={240}

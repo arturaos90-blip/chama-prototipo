@@ -1,9 +1,9 @@
 const SolicitantePageStyles = {
-	container: "mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-10",
-	header: "flex flex-col items-start gap-3 text-left",
-	logo: "mb-2",
-	title: "font-semibold text-3xl tracking-tight",
-	description: "max-w-3xl text-base text-muted-foreground",
+	container:
+		"mx-auto w-full max-w-7xl bg-slate-50 px-4 pt-0 pb-8 sm:px-6 lg:pb-10",
+	header: "flex flex-col items-start gap-2 px-5 py-4 text-left",
+	title: "font-semibold text-slate-950 text-3xl tracking-tight",
+	description: "max-w-3xl text-base text-slate-600",
 	content:
 		"mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]",
 	card: "min-w-0",

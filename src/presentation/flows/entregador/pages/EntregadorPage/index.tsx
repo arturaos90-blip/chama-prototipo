@@ -312,8 +312,10 @@ function EntregadorPage() {
 			>
 				<div aria-hidden="true" className={EntregadorPageStyles.notch} />
 				<div className={EntregadorPageStyles.screen}>
-					<header className={EntregadorPageStyles.header}>
+					<div className={EntregadorPageStyles.logoHeader}>
 						<ChamaLogo perfil="entregador" />
+					</div>
+					<header className={EntregadorPageStyles.header}>
 						<h1 className={EntregadorPageStyles.title}>Entregas disponíveis</h1>
 						<p className={EntregadorPageStyles.description}>
 							Confira o itinerário e aceite a entrega para começar.

@@ -18,6 +18,21 @@
       "title": "Home",
       "description": "Template para inicio do planejamento",
       "path": "/"
+    },
+    {
+      "title": "Solicitante",
+      "description": "Preencha e acompanhe solicitações de entrega.",
+      "path": "/solicitante"
+    },
+    {
+      "title": "Entregador",
+      "description": "Consulte o itinerário e atualize suas entregas.",
+      "path": "/entregador"
+    },
+    {
+      "title": "Admin",
+      "description": "Acompanhe as solicitações e gerencie entregadores.",
+      "path": "/admin"
     }
   ]
 }

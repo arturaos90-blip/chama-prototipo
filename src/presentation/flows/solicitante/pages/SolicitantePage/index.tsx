@@ -49,7 +49,6 @@ import {
 	TipoVeiculo,
 	ValoresEntrega,
 } from "#/domain/models";
-import ChamaLogo from "#/presentation/flows/shared/components/ChamaLogo";
 import { StatusSolicitacaoBadge } from "#/presentation/flows/shared/components/StatusSolicitacaoBadge";
 import {
 	useCriarSolicitacao,
@@ -319,7 +318,6 @@ function SolicitantePage() {
 	return (
 		<main className={SolicitantePageStyles.container}>
 			<header className={SolicitantePageStyles.header}>
-				<ChamaLogo perfil="solicitante" />
 				<h1 className={SolicitantePageStyles.title}>Solicitação de entrega</h1>
 				<p className={SolicitantePageStyles.description}>
 					Preencha os dados da coleta e entrega para chamar um entregador até a

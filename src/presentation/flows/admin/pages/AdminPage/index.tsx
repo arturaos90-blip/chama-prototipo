@@ -43,7 +43,6 @@ import type {
 	FiltroStatusAdmin,
 	SolicitanteFiltroAdmin,
 } from "#/presentation/flows/admin/pages/AdminPage/types";
-import ChamaLogo from "#/presentation/flows/shared/components/ChamaLogo";
 import { StatusSolicitacaoBadge } from "#/presentation/flows/shared/components/StatusSolicitacaoBadge";
 import {
 	useDecidirCancelamento,
@@ -388,7 +387,6 @@ function AdminPage() {
 	return (
 		<main className={AdminPageStyles.container}>
 			<header className={AdminPageStyles.header}>
-				<ChamaLogo perfil="admin" />
 				<h1 className={AdminPageStyles.title}>Contatos solicitados</h1>
 				<p className={AdminPageStyles.description}>
 					Acompanhe tudo o que foi disparado e o status de cada atendimento.

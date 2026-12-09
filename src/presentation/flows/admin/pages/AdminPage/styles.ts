@@ -1,8 +1,8 @@
 const AdminPageStyles = {
-	container: "mx-auto w-full max-w-7xl px-6 py-10",
-	header: "flex flex-col items-start gap-3 text-left",
-	title: "font-semibold text-3xl tracking-tight",
-	description: "max-w-4xl text-base text-muted-foreground",
+	container: "mx-auto w-full max-w-7xl bg-slate-50 px-6 py-10",
+	header: "flex flex-col items-start gap-2 text-left",
+	title: "font-semibold text-slate-950 text-3xl tracking-tight",
+	description: "max-w-4xl text-base text-slate-600",
 	content: "mt-8 flex flex-col gap-6",
 	metricsGrid: "grid gap-3 sm:grid-cols-2 lg:grid-cols-5",
 	metricCard: "gap-2",
