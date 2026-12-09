@@ -1,4 +1,4 @@
-# regras.md (rascunho do preparo, Dia 2 e Dia 3 · v0.3)
+# regras.md 
 
 > Rascunho feito na preparação, antes da janela de construção de 2h. O regras.md real nasce no repositório e continua sendo atualizado ao vivo. Se uma decisão mudar, o PDF pede que a mudança seja registrada na seção 9, sem reescrever a história.
 >
